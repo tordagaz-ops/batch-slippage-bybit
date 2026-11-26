@@ -1,0 +1,26 @@
+name: batch-slippage-bybit
+description: >-
+  Batch order sizing and slippage for Bybit spot: many pairs at many dollar
+  sizes in one call, walking the live book and applying the venue's lot filters,
+  plus a child-order planner that respects the market-order ceiling.
+version: 0.1.0
+license: MIT
+homepage: https://github.com/tordagaz-ops/batch-slippage-bybit
+
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      MCP_LOCALE:
+        type: string
+        enum: [en, es, ru]
+        default: en
+        description: Language of tool titles, descriptions and error messages.
+  commandFunction: |-
+    (config) => ({
+      command: "python",
+      args: ["-m", "mcp_batch_slippage"],
+      env: { MCP_LOCALE: config.MCP_LOCALE || "en" }
+    })
