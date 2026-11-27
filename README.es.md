@@ -360,7 +360,7 @@ su detalle, y el resto del lote se devuelve.
 ## Tests
 
 ```bash
-pytest                # 255 tests offline, sin red
+pytest                # 256 tests offline, sin red
 pytest -m live        # 12 tests contra la API real de Bybit spot
 ```
 

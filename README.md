@@ -351,7 +351,7 @@ and the rest of the batch is returned.
 ## Tests
 
 ```bash
-pytest                # 255 offline tests, no network
+pytest                # 256 offline tests, no network
 pytest -m live        # 12 tests against the real Bybit spot API
 ```
 

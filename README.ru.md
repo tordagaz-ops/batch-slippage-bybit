@@ -356,7 +356,7 @@ list_venues()
 ## Тесты
 
 ```bash
-pytest                # 255 офлайн-тестов, без сети
+pytest                # 256 офлайн-тестов, без сети
 pytest -m live        # 12 тестов против реального Bybit spot API
 ```
 
