@@ -142,6 +142,35 @@ Client configuration:
 }
 ```
 
+
+## Deploy to Render (free)
+
+The repository ships a `render.yaml` Blueprint, so the server runs on a public
+HTTPS URL with no API key, no card and no Docker step.
+
+1. Open the Render dashboard and press **New -> Blueprint**
+   (<https://dashboard.render.com/blueprints>).
+2. Connect GitHub and give Render access to this repository.
+3. Select the repository and press **Apply**. Render reads `render.yaml`:
+   build `pip install .`, start `python -m mcp_batch_slippage`, health check `/health`.
+4. When the first build finishes (2-4 minutes), open the URL Render shows:
+   `https://batch-slippage-bybit.onrender.com`.
+
+That page is the human view of the server: it lists every tool. The MCP endpoint is
+`https://batch-slippage-bybit.onrender.com/mcp` (Streamable HTTP), so a client entry looks like:
+
+```json
+{"mcpServers": {"batch-slippage-bybit": {"url": "https://batch-slippage-bybit.onrender.com/mcp"}}}
+```
+
+`curl https://batch-slippage-bybit.onrender.com/health` answers with the tool count, which is the
+quickest way to prove the deployment is alive.
+
+Free-plan notes: the instance sleeps after 15 minutes without traffic, so the next
+request takes about 50 seconds; 512 MB is enough for this server. If you rename the
+service or attach a domain, also update `MCP_PUBLIC_HOST` in `render.yaml`, or the
+Host check answers `421`.
+
 ## Docker
 
 ```bash
@@ -322,17 +351,18 @@ and the rest of the batch is returned.
 ## Tests
 
 ```bash
-pytest                # 214 offline tests, no network
+pytest                # 255 offline tests, no network
 pytest -m live        # 12 tests against the real Bybit spot API
 ```
 
-Four layers, and each one catches what the one above it cannot:
+Five layers, and each one catches what the one above it cannot:
 
 | Layer | What it proves | Count |
 | --- | --- | --- |
 | `test_unit.py` | The arithmetic on a hand-built book whose mid is exactly 60 000, the lot-rule reducer, the adapter against a real recording, the three-language catalogue | 110 |
 | `test_tools.py` | Every tool through the SDK's in-memory transport: payload shape, validation, partial results, locales, concurrency | 78 |
 | `test_e2e.py` | The real process over stdio: handshake, `tools/list`, annotations on the wire, error payloads, `MCP_LOCALE`, a junk transport | 26 |
+| `test_hosting.py` | The port a platform assigns, `/health`, the landing page, and mcp over http | 41 |
 | `test_live.py` | The real API: 466 pairs, a 3-pair batch, cost monotonic in size, dust rejected, 200 BTC refused as a market order and as a 12 M limit order | 12 |
 
 `tests/fixtures/venues.json` is a real recording, trimmed to six pairs and forty

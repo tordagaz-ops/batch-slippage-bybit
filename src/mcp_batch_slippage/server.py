@@ -19,7 +19,6 @@ Rules for this module
 """
 
 import asyncio
-import os
 import re
 import time
 from typing import Annotated, Any
@@ -38,6 +37,7 @@ from .books import (
     slippage_row,
 )
 from .core import UpstreamError, err, ms_to_iso, round_or_none
+from .hosting import serve, transport_from_env
 from .i18n import Locale
 from .venues import (
     DEFAULT_VENUE,
@@ -931,12 +931,8 @@ async def _probe(venue: Any, row: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    transport = os.environ.get("MCP_TRANSPORT", "stdio").strip().lower() or "stdio"
-    if transport in ("http", "streamable_http"):
-        transport = "streamable-http"
-    if transport not in ("stdio", "sse", "streamable-http"):
-        transport = "stdio"
-    build_server().run(transport=transport)
+    """Entry point used by ``python -m mcp_batch_slippage`` and the console script."""
+    serve(build_server(), transport_from_env(), name=SERVER_NAME)
 
 
 if __name__ == "__main__":  # pragma: no cover

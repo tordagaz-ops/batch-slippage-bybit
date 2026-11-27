@@ -146,6 +146,37 @@ Configuración del cliente:
 }
 ```
 
+
+## Desplegar en Render (gratis)
+
+El repositorio incluye un Blueprint `render.yaml`, así que el servidor funciona en
+una URL HTTPS pública sin clave de API, sin tarjeta y sin Docker.
+
+1. Abre el panel de Render y pulsa **New -> Blueprint**
+   (<https://dashboard.render.com/blueprints>).
+2. Conecta GitHub y da a Render acceso a este repositorio.
+3. Selecciona el repositorio y pulsa **Apply**. Render lee `render.yaml`:
+   compila con `pip install .`, arranca con `python -m mcp_batch_slippage` y comprueba
+   `/health`.
+4. Cuando termine la primera compilación (2-4 minutos), abre la URL que muestra
+   Render: `https://batch-slippage-bybit.onrender.com`.
+
+Esa página es la vista humana del servidor: enumera todas las herramientas. El
+punto de entrada MCP es `https://batch-slippage-bybit.onrender.com/mcp` (Streamable HTTP), y una
+entrada de cliente queda así:
+
+```json
+{"mcpServers": {"batch-slippage-bybit": {"url": "https://batch-slippage-bybit.onrender.com/mcp"}}}
+```
+
+`curl https://batch-slippage-bybit.onrender.com/health` responde con el número de herramientas, la
+forma más rápida de comprobar que el despliegue está vivo.
+
+Notas del plan gratuito: la instancia se duerme tras 15 minutos sin tráfico, así que
+la siguiente petición tarda unos 50 segundos; 512 MB son suficientes. Si cambias el
+nombre del servicio o añades un dominio, actualiza también `MCP_PUBLIC_HOST` en
+`render.yaml`, o la comprobación de Host responderá `421`.
+
 ## Docker
 
 ```bash
@@ -329,17 +360,18 @@ su detalle, y el resto del lote se devuelve.
 ## Tests
 
 ```bash
-pytest                # 214 tests offline, sin red
+pytest                # 255 tests offline, sin red
 pytest -m live        # 12 tests contra la API real de Bybit spot
 ```
 
-Cuatro capas, y cada una caza lo que la de arriba no puede:
+Cinco capas, y cada una caza lo que la de arriba no puede:
 
 | Capa | Qué demuestra | Cuántos |
 | --- | --- | --- |
 | `test_unit.py` | La aritmética sobre un libro construido a mano cuyo medio es exactamente 60 000, el reductor de reglas de lote, el adaptador contra una grabación real, el catálogo en tres idiomas | 110 |
 | `test_tools.py` | Cada herramienta a través del transporte en memoria del SDK: forma del payload, validación, resultados parciales, idiomas, concurrencia | 78 |
 | `test_e2e.py` | El proceso real por stdio: handshake, `tools/list`, anotaciones en el cable, payloads de error, `MCP_LOCALE`, un transporte basura | 26 |
+| `test_hosting.py` | El puerto que asigna la plataforma, `/health`, la página de inicio y MCP por HTTP | 41 |
 | `test_live.py` | La API real: 466 pares, un lote de 3 pares, coste monótono con el tamaño, polvo rechazado, 200 BTC rechazados como orden a mercado y como límite de 12 M | 12 |
 
 `tests/fixtures/venues.json` es una grabación real, recortada a seis pares y cuarenta
