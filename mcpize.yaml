@@ -14,24 +14,5 @@ startCommand:
   args:
   - -m
   - mcp_batch_slippage
-pricing:
-  protocol: x402
-  network: base
-  recipient: '0x832e9e0FC60c35A07cf80846A9eD27aa7cb4F637'
-  asset: usdc
-  tools:
-  - name: batch_slippage
-    price: '0.03'
-    description: Price every pair against every size by walking the live book.
-  - name: plan_slices
-    price: '0.02'
-    description: Cut one order into child orders inside the budget and the venue ceiling.
-  - name: check_order
-    price: '0.01'
-    description: Apply the venue's lot rules to one quantity and answer yes or no.
-  - name: list_instruments
-    price: '0.01'
-    description: List pairs with their lot filters and 24-hour turnover.
-  - name: list_venues
-    price: '0.01'
-    description: The venues this server can read, with health when asked.
+# Free to use, no payment required. Donations (USDC or ETH on Base):
+# 0x832e9e0FC60c35A07cf80846A9eD27aa7cb4F637
